@@ -1,0 +1,18 @@
+# parity-scale-codec in-process libFuzzer target (cargo-fuzz / libfuzzer-sys).
+# Mirrors upstream fuzzer/src/main.rs SCALE round-trip decode oracle.
+project: mayhemheroes/parity-scale-codec
+target: codec-fuzzer
+image: mayhemheroes/parity-scale-codec:latest
+
+cmds:
+  - cmd: /mayhem/codec-fuzzer
+    libfuzzer: true
+
+# Benign local seed corpus (valid SCALE-encoded inputs prefixed with a type
+# selector byte). Ships in-image at /mayhem/mayhem/seeds (Dockerfile COPYs the repo
+# to /mayhem). Without a local testsuite the first run has no server-side
+# testsuite.tar, so the regression_testing smoketest fails and the run is flagged
+# has_critical_errors — these seeds give regression a corpus to replay cleanly.
+testsuite:
+  - https://$MAYHEM_DOMAIN/$MAYHEM_PROJECT/$MAYHEM_TARGET/testsuite.tar
+  - file://mayhem/codec-fuzzer/testsuite

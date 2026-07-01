@@ -1,0 +1,27 @@
+[package]
+name = "codec-fuzzer"
+version = "0.0.0"
+publish = false
+edition = "2021"
+
+[package.metadata]
+cargo-fuzz = true
+
+# parity-scale-codec HAS a lib target, so we depend on it directly (no #[path]
+# includes). The `fuzz` feature pulls in `arbitrary`; `derive`/`bit-vec` enable the
+# same type surface the upstream honggfuzz harness (fuzzer/src/main.rs) exercises.
+[dependencies]
+libfuzzer-sys = "0.4"
+parity-scale-codec = { path = "../..", features = ["derive", "bit-vec", "fuzz"] }
+bitvec = { version = "1", default-features = false, features = ["alloc"] }
+
+# Standalone fuzz crate — NOT part of upstream's [workspace] (members = derive,
+# fuzzer). A nested [workspace] detaches it so cargo-fuzz resolves it on its own.
+[workspace]
+members = ["."]
+
+[[bin]]
+name = "codec-fuzzer"
+path = "fuzz_targets/codec-fuzzer.rs"
+test = false
+doc = false
